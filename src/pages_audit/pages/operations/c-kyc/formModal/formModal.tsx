@@ -976,24 +976,23 @@ export default function FormModal({
       controllerRef.current.abort();
     }
 
-    const currentTab =
-      stateRef?.current?.tabNameList?.[stateRef?.current?.colTabValuectx]
-        ?.tabName ?? "";
-    const isControllingPersonTab =
-      currentTab === "Details of Controlling Persons";
+    const filteredDocFields = [
+      "TEMPLATE_CD",
+      "SUBMIT",
+      "DOC_NO",
+      "ACTIVE",
+      "VALID_UPTO",
+      "ENTERED_DATE",
+      "UNIQUE_ID",
+      "payload",
+    ];
 
-    const filteredFields = isControllingPersonTab
-      ? ["RELATED_PERSON_TYPE", "REF_CUST_ID", "REF_CUST_NM", "ACTIVE"]
-      : [
-          "TEMPLATE_CD",
-          "SUBMIT",
-          "DOC_NO",
-          "ACTIVE",
-          "VALID_UPTO",
-          "ENTERED_DATE",
-          "UNIQUE_ID",
-          "payload",
-        ];
+    const filteredControllingFields = [
+      "RELATED_PERSON_TYPE",
+      "REF_CUST_ID",
+      "REF_CUST_NM",
+      "ACTIVE",
+    ];
 
     const filterChildDocData = ["VALID_UPTO", "PAGE_NO"];
 
@@ -1018,40 +1017,76 @@ export default function FormModal({
       return obj;
     };
 
-    const normalizeData = (data: any) =>
-      data.map((row: any) => {
+    const normalizeDocData = (data: any) =>
+      (Array.isArray(data) ? data : []).map((row: any) => {
         const normalizedRow: any = {
-          ...formatDateFields(_.pick(row, filteredFields)),
+          ...formatDateFields(_.pick(row, filteredDocFields)),
         };
+        const payload = (row?.payload ?? []).map((item: any) =>
+          formatDateFields(_.pick(item, filterChildDocData)),
+        );
+        return {
+          ...normalizedRow,
+          payload,
+        };
+      });
 
-        if (!isControllingPersonTab) {
-          normalizedRow.payload = (row?.payload ?? []).map((item: any) =>
-            formatDateFields(_.pick(item, filterChildDocData))
-          );
-        }
-
+    const normalizeControllingData = (data: any) =>
+      (Array.isArray(data) ? data : []).map((row: any) => {
+        const normalizedRow: any = {
+          ...formatDateFields(_.pick(row, filteredControllingFields)),
+        };
         return normalizedRow;
       });
 
-    const rowData: any = await getGridRowData(
-      isControllingPersonTab ? state?.controllingAgGridRef : state?.docAgGridRef
+    // document tab logic
+    const docRowData = await getGridRowData(state?.docAgGridRef);
+
+    const docRetData = Array.isArray(stateRef?.current?.retrievedDocs)
+      ? stateRef?.current?.retrievedDocs
+      : [];
+
+    //document data
+    const cleanDocRowData = normalizeDocData(
+      docRowData?.length > 0
+        ? docRowData
+        : Array.isArray(stateRef?.current?.documentObj)
+        ? stateRef?.current?.documentObj
+        : [],
+    );
+    const cleanDocRetData = normalizeDocData(docRetData);
+
+    const isDocDataChanged =
+      cleanDocRowData.length > 0 &&
+      !_.isEqual(cleanDocRowData, cleanDocRetData);
+
+    //controlling tab logic
+    const controllingRowData: any = await getGridRowData(
+      state?.controllingAgGridRef,
     );
 
-    const retrievedData = isControllingPersonTab
-      ? stateRef?.current?.retrieveFormDataApiRes?.RELATED_PERSON_DTL ?? []
-      : stateRef?.current?.retrievedDocs ?? [];
+    const controllingRetData = Array.isArray(
+      stateRef?.current?.retrieveFormDataApiRes?.RELATED_PERSON_DTL,
+    )
+      ? stateRef?.current?.retrieveFormDataApiRes?.RELATED_PERSON_DTL
+      : [];
 
-    console.log({ rowData, retrievedData });
+    //controlling data
+    const cleanControllingRowData = normalizeControllingData(
+      controllingRowData?.length > 0
+        ? controllingRowData
+        : stateRef?.current?.multipleRows?.RELATED_PERSON_DTL ?? [],
+    );
+    const cleanControllingRetData =
+      normalizeControllingData(controllingRetData);
 
-    const cleanRowData = normalizeData(rowData);
+    const isControllingDataChanged =
+      cleanControllingRowData.length > 0 &&
+      !_.isEqual(cleanControllingRowData, cleanControllingRetData);
 
-    const cleanRetrievedData = normalizeData(retrievedData);
-
-    const isDocDataChanged = !_.isEqual(cleanRowData, cleanRetrievedData);
-    console.log({ cleanRowData, cleanRetrievedData, isDocDataChanged });
 
     if (Boolean(formModalMode) && formModalMode !== "view") {
-      if (isFormModified || isDocDataChanged) {
+      if (isFormModified || isDocDataChanged || isControllingDataChanged) {
         let buttonName = await MessageBox({
           messageTitle: "Confirmation",
           message: "YourChangesWillBeLostAreYouSure",
