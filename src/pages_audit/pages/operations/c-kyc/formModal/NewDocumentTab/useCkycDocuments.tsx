@@ -37,7 +37,7 @@ const useCkycDocuments = ({ isModal }) => {
     handleFinalUpdateReq,
     handleUpdateRetriveDocs,
     handleButtonDisable,
-    setAgGridRef,
+    handleUpdateStateValue,
   } = useContext(isModal ? ClonedCkycContext : CkycContext);
 
   const [combinedGridData, setCombinedGridData] = useState<any[]>([]);
@@ -453,7 +453,7 @@ const useCkycDocuments = ({ isModal }) => {
     loading,
     handleUpdateRetriveDocs,
     handleButtonDisable,
-    setAgGridRef,
+    handleUpdateStateValue,
   };
 };
 

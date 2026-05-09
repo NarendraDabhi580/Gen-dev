@@ -20,7 +20,7 @@ const KycDocuments = ({ isModal }: any) => {
     loading,
     handleUpdateRetriveDocs,
     handleButtonDisable,
-    setAgGridRef,
+    handleUpdateStateValue,
   } = useCkycDocuments({ isModal });
 
   return (
@@ -47,7 +47,7 @@ const KycDocuments = ({ isModal }: any) => {
         loading={loading}
         isNewButtonVisible={Boolean(ckycState?.formmodectx !== "view")}
         height={"calc(100vh - 400px)"}
-        setAgGridRef={setAgGridRef}
+        setAgGridRef={(ref) => handleUpdateStateValue("docAgGridRef", ref)}
       />
 
       {isModalOpen && (

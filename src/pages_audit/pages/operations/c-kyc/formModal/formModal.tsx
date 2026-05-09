@@ -104,7 +104,8 @@ export default function FormModal({
     handleAbortSubmit,
     handleButtonDisable,
     isFormModified,
-    agGridRef,
+    docAgGridRef,
+    controllingAgGridRef,
   } = useContext(isModal ? ClonedCkycContext : CkycContext);
 
   const location: any = useLocation();
@@ -1034,7 +1035,9 @@ export default function FormModal({
         return normalizedRow;
       });
 
-    const rowData: any = await getGridRowData(agGridRef);
+    const rowData: any = await getGridRowData(
+      isControllingPersonTab ? controllingAgGridRef : docAgGridRef
+    );
 
     const retrievedData = isControllingPersonTab
       ? stateRef?.current?.retrieveFormDataApiRes?.RELATED_PERSON_DTL ?? []

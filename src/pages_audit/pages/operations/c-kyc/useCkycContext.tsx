@@ -88,6 +88,8 @@ const initialState: any = {
   retrievedDocs: [],
   isAbortSubmit: false,
   isButtonDisable: false,
+  docAgGridRef: null,
+  controllingAgGridRef: null,
 
   handleUpdateDocument: () => {},
 };
@@ -126,6 +128,7 @@ const Reducer = (state, action) => {
     "update_retrived_docs",
     "update_viewedFlag",
     "SET_SELECTED_ROW",
+    "UPDATE_STATE_VALUE",
   ]);
 
   if (simpleMergeActions.has(action.type)) {
@@ -180,7 +183,6 @@ const Reducer = (state, action) => {
 const useCkycContext = () => {
   const [state, dispatch] = useReducer(Reducer, initialState);
   const [isFormModified, setIsFormModified] = useState(false);
-  const [agGridRef, setAgGridRef] = useState(null);
   const { authState } = useContext(AuthContext);
   const stateRef = useRef<any>(state);
   stateRef.current = state;
@@ -282,6 +284,15 @@ const useCkycContext = () => {
     formChangeDirtyMapRef.current = {};
     setIsFormModified(false);
     dispatch({ type: "handleFormModalClose" });
+  };
+
+  const handleUpdateStateValue = (key: string, value: any) => {
+    dispatch({
+      type: "UPDATE_STATE_VALUE",
+      payload: {
+        [key]: value,
+      },
+    });
   };
 
   const handleApiRes = (apiRes) => {
@@ -1623,8 +1634,9 @@ const useCkycContext = () => {
     handleFormDataChange,
     isFormModified,
     setIsFormModified,
-    setAgGridRef,
-    agGridRef,
+    docAgGridRef: state.docAgGridRef,
+    controllingAgGridRef: state.controllingAgGridRef,
+    handleUpdateStateValue,
   };
 };
 

@@ -14,7 +14,7 @@ const useControllingPerson = ({ isModal }) => {
   const { MessageBox } = usePopupContext();
   const [categCD, setCategCD] = useState<any>("");
   const gridApiRef = useRef<any>();
-  const { setAgGridRef } = useContext(
+  const { handleUpdateStateValue } = useContext(
     isModal ? ClonedCkycContext : CkycContext
   );
 
@@ -88,7 +88,7 @@ const useControllingPerson = ({ isModal }) => {
     authState,
     gridApiRef,
     handleAddNewRow,
-    setAgGridRef,
+    handleUpdateStateValue,
   };
 };
 

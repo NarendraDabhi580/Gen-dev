@@ -44,13 +44,13 @@ const ControllingPersonDTAgGrid = forwardRef<
     authState,
     gridApiRef,
     handleAddNewRow,
-    setAgGridRef,
+    handleUpdateStateValue,
   }: {
     onSave: any;
     authState: any;
     gridApiRef: any;
     handleAddNewRow: any;
-    setAgGridRef: any;
+    handleUpdateStateValue: any;
   } = useControllingPerson({ isModal });
 
   const updatedData = useMemo(() => {
@@ -113,7 +113,7 @@ const ControllingPersonDTAgGrid = forwardRef<
         handleAddNewRow={handleAddNewRow}
         isNewButtonVisible={state?.formmodectx !== "view"}
         handleCustomCellKeyDown={() => true}
-        setAgGridRef={setAgGridRef}
+        setAgGridRef={(ref) => handleUpdateStateValue("controllingAgGridRef", ref)}
       />
     </>
   );
