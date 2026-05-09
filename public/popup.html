@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Popup</title>
+  </head>
+  <body>
+    <h3>Popup Window</h3>
+    <p>Waiting for session data...</p>
+
+    <script>
+      window.addEventListener("message", (event) => {
+        if (event.origin !== window.location.origin) return;
+
+        const sessionData = event.data.session;
+        console.log("Received session:", sessionData);
+
+        for (const key in sessionData) {
+          sessionStorage.setItem(key, sessionData[key]);
+        }
+
+        document.body.innerHTML += `<pre>${JSON.stringify(
+          sessionData,
+          null,
+          2
+        )}</pre>`;
+      });
+
+      window.opener?.postMessage({ popupReady: true }, window.location.origin);
+    </script>
+  </body>
+</html>

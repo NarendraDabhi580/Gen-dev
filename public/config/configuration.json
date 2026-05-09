@@ -1,0 +1,5 @@
+{
+  "API_URL": "https://cbsdemo1.aiplservices.com:30002/",
+  "WEBSOCKET_URL": "http://cbsdemo1.aiplservices.com:30003/ws",
+  "WEBSOCKET_ENABLED": "N"
+}

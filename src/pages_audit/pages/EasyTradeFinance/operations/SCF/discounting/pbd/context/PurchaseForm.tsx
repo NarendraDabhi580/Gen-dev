@@ -1,0 +1,154 @@
+import { createContext, useReducer } from "react";
+import { StateType, ActionType, ContextType } from "./type";
+import React from "react";
+
+const inititalState: StateType = {
+  formData: {},
+  oldformData: {},
+  form1Data: {},
+  grid4: {},
+  grid5: [],
+  oldData3: [],
+  oldData4: {},
+  activeStep: 0,
+  isBackButton: false,
+  isLastStep: false,
+};
+
+const userReducer = (state: StateType, action: ActionType): StateType => {
+  switch (action.type) {
+    case "commonType":
+      return {
+        ...state,
+        ...action.payload,
+      };
+    case "activeStep":
+      return {
+        ...state,
+        ...action.payload,
+      };
+    case "formData":
+      return {
+        ...state,
+        formData: { ...state?.formData, ...action.payload },
+      };
+    case "oldformData":
+      return {
+        ...state,
+        oldformData: { ...state?.formData, ...action.payload },
+      };
+    case "grid4":
+      return {
+        ...state,
+        grid4: { ...state?.grid4, ...action.payload },
+      };
+    case "grid5":
+      return {
+        ...state,
+        grid5: action.payload,
+      };
+    case "oldData3":
+      return {
+        ...state,
+        oldData3: action.payload,
+      };
+    case "oldData4":
+      return {
+        ...state,
+        oldData4: action.payload,
+      };
+    case "resetAllData":
+      return inititalState;
+    case "isLastStep":
+      return {
+        ...state,
+        ...action.payload,
+      };
+    case "discountAmt":
+      return {
+        ...state,
+        ...action.payload,
+      };
+    default: {
+      return state;
+    }
+  }
+};
+
+export const PurchaseContext = createContext<any>(inititalState);
+
+export const PurchaseContextWrapper = ({ children }) => {
+  const [state, dispatch] = useReducer(userReducer, inititalState);
+  const tabRefs = React.useRef(true);
+  const setActiveStep = (value) => {
+    dispatch({
+      type: "activeStep",
+      payload: {
+        activeStep: value,
+      },
+    });
+  };
+  const resetAllData = (data) => {
+    dispatch({
+      type: "resetAllData",
+      payload: {},
+    });
+  };
+
+  const setIsBackButton = (data) => {
+    dispatch({
+      type: "commonType",
+      payload: {
+        isBackButton: data,
+      },
+    });
+  };
+  const dispatchCommon = (type: string, payload: object) => {
+    dispatch({
+      type: type,
+      payload: payload ?? {},
+    });
+  };
+  const setFlag = (value) => {
+    dispatch({
+      type: "commonType",
+      payload: {
+        flag: value,
+      },
+    });
+  };
+
+  const setisLastStep = (value) => {
+    dispatch({
+      type: "isLastStep",
+      payload: { isLastStep: value },
+    });
+  };
+
+  const setDiscountAmt = (value) => {
+    dispatch({
+      type: "discountAmt",
+      payload: {
+        discountAmt: value,
+      },
+    });
+  };
+
+  return (
+    <PurchaseContext.Provider
+      value={{
+        userState: state,
+        setActiveStep,
+        dispatchCommon,
+        resetAllData,
+        setIsBackButton,
+        setFlag,
+        tabRefs,
+        setisLastStep,
+        setDiscountAmt,
+      }}
+    >
+      {children}
+    </PurchaseContext.Provider>
+  );
+};

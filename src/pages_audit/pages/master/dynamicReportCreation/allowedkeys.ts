@@ -1,0 +1,39 @@
+export const ALLOWED_XHBR_KEYS = [
+  "COL_NAME",
+  "XBRL_TAXNOMY_TAG_NM",
+  "TAG_NAME",
+  "APPEND_YN",
+  "INDEX",
+  "LINE_ID",
+  "SR_CD",
+  "TRAN_CD",
+  "MULTIPLE_DTL_YN",
+];
+export const ALLOWED_LQ_KEYS = [
+  "SR_CD",
+  "TRAN_CD",
+  "GROUP_CD",
+  "LINE_NO",
+  "COLUMN_NO",
+  "FORMULA",
+  "DESCRIPTION",
+  "ABS_ACT_FLAG",
+  "FONT_HEIGHT",
+  "FONT_WEIGHT",
+  "FONT_ITALIC",
+  "FONT_UNDERLINE",
+  "FONT_STRIKETHROUGH",
+  "TEXTCOLOR",
+  "BACKCOLOR",
+  "TAXONOMY_TRAN_CD",
+  "SDT",
+  "REQ",
+];
+
+export const ALLOWED_SDT_KEYS = [
+  "TRAN_CD",
+  "SR_CD",
+  "QUERY_DEFINATION",
+  "LINE_ID",
+  "FORMULA",
+];

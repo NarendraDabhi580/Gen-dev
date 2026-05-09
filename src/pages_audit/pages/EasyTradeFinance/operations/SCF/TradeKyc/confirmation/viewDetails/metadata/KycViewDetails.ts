@@ -1,0 +1,167 @@
+import { MasterDetailsMetaData } from "@acuteinfo/common-base";
+import { ETFGeneralAPI } from "pages_audit/pages/EasyTradeFinance/generalAPI";
+
+export const KycViewDetailsMetaData: MasterDetailsMetaData = {
+  masterForm: {
+    form: {
+      name: "KycViewDetailsForm",
+      label: "userKycdetails",
+      resetFieldOnUnmount: false,
+      validationRun: "onBlur",
+      render: {
+        ordering: "auto",
+        renderType: "simple",
+        gridConfig: {
+          item: {
+            xs: 12,
+            sm: 4,
+            md: 4,
+          },
+          container: {
+            direction: "row",
+            spacing: 0.5,
+          },
+        },
+      },
+    },
+    fields: [
+      {
+        render: {
+          componentType: "numberFormat",
+        },
+        name: "CUSTOMER_ID",
+        fullWidth: true,
+        label: "CustomerId",
+        placeholder: " ",
+        type: "text",
+        required: true,
+        maxLength: 300,
+        showMaxLength: false,
+        GridProps: {
+          xs: 12,
+          md: 3,
+          sm: 3,
+          lg: 3,
+          xl: 3,
+        },
+        autoComplete: "off",
+        __EDIT__: { isReadOnly: true },
+      },
+      {
+        render: {
+          componentType: "textField",
+        },
+        name: "CUSTOMER_NM",
+        label: "CustomerName",
+        fullWidth: true,
+        isReadOnly: true,
+        GridProps: {
+          xs: 12,
+          md: 4,
+          sm: 4,
+          lg: 4,
+          xl: 4,
+        },
+      },
+      {
+        render: {
+          componentType: "hidden",
+        },
+        name: "BRANCH_CD",
+        label: "Branch Cd",
+        fullWidth: true,
+        isReadOnly: true,
+        GridProps: {
+          xs: 12,
+          md: 4,
+          sm: 4,
+          lg: 4,
+          xl: 4,
+        },
+      },
+    ],
+  },
+  detailsGrid: {
+    gridConfig: {
+      dense: true,
+      gridLabel: "",
+      rowIdColumn: "ID",
+      defaultColumnConfig: { width: 150, maxWidth: 250, minWidth: 100 },
+      allowColumnReordering: true,
+      hideHeader: true,
+      disableGroupBy: true,
+      containerHeight: { min: "40vh", max: "40vh" },
+      allowRowSelection: false,
+      hiddenFlag: "_hidden",
+      disableLoader: true,
+    },
+    columns: [
+      {
+        accessor: "ID",
+        columnName: "Sr.",
+        sequence: 1,
+        alignment: "left",
+        componentType: "default",
+        width: 80,
+        minWidth: 80,
+        maxWidth: 80,
+      },
+      {
+        accessor: "EFFECTIVE_DT",
+        columnName: "EffectiveDate",
+        sequence: 2,
+        alignment: "left",
+        componentType: "default",
+        width: 150,
+        minWidth: 100,
+        maxWidth: 150,
+      },
+      {
+        accessor: "COMMERCIAL_RATE",
+        columnName: "marginrate",
+        sequence: 3,
+        alignment: "left",
+        componentType: "default",
+        width: 150,
+        minWidth: 100,
+        maxWidth: 150,
+      },
+      {
+        accessor: "DISB_DAYS",
+        columnName: "refundDays",
+        sequence: 3,
+        alignment: "left",
+        componentType: "default",
+        width: 150,
+        minWidth: 100,
+        maxWidth: 150,
+      },
+      {
+        accessor: "TENOR_DAYS",
+        columnName: "tenorMaxDays",
+        sequence: 4,
+        alignment: "left",
+        componentType: "default",
+        width: 150,
+        minWidth: 100,
+        maxWidth: 150,
+      },
+      {
+        name: "DISPLAY_INT_TYPE",
+        accessor: "INT_TYPE",
+        columnName: "intType",
+        sequence: 4,
+        alignment: "left",
+        componentType: "default",
+        width: 130,
+        minWidth: 100,
+        maxWidth: 130,
+        options: async () =>
+          await ETFGeneralAPI.GetFPMiscValue({
+            CATEG_CD: "CF_INT_TYPE",
+          }),
+        _optionsKey: "getproMiscDataalignment",
+      },
+    ],
+  },
+};

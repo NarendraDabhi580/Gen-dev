@@ -1,0 +1,65 @@
+import { GridMetaDataType } from "@acuteinfo/common-base";
+export const ShortcutKeysGridMetadata: GridMetaDataType = {
+  gridConfig: {
+    dense: true,
+    gridLabel: "HelpForShortcutKeys",
+    rowIdColumn: "DATA_VALUE",
+    defaultColumnConfig: {
+      width: 250,
+      maxWidth: 300,
+      minWidth: 200,
+    },
+    allowColumnReordering: true,
+    disableSorting: false,
+    disableGroupBy: true,
+    enablePagination: false,
+    pageSizes: [15, 25, 30],
+    defaultPageSize: 15,
+    containerHeight: {
+      min: "100vh",
+      max: "100vh",
+    },
+    occupiedHeight: {
+      min: "300px",
+      max: "300px",
+    },
+    allowColumnHiding: false,
+    allowRowSelection: false,
+  },
+
+  columns: [
+    {
+      accessor: "SR_NO",
+      columnName: "SrNo",
+      sequence: 1,
+      alignment: "left",
+      componentType: "default",
+      width: 70,
+      minWidth: 50,
+      maxWidth: 100,
+      isAutoSequence: true,
+    },
+    {
+      accessor: "DATA_VALUE",
+      columnName: "Key",
+      sequence: 2,
+      alignment: "left",
+      componentType: "default",
+      width: 180,
+      minWidth: 120,
+      maxWidth: 300,
+      showTooltip: true,
+    },
+    {
+      accessor: "DISPLAY_NM",
+      columnName: "Usage",
+      sequence: 3,
+      alignment: "left",
+      componentType: "default",
+      width: 1250,
+      minWidth: 800,
+      maxWidth: 2000,
+      showTooltip: true,
+    },
+  ],
+};

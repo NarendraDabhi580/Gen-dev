@@ -1,0 +1,182 @@
+import { useRef, useCallback, useContext, useEffect, useMemo } from "react";
+import { Route, Routes, useNavigate } from "react-router-dom";
+import { CategoryMasterGridMetaData } from "./gridMetadata";
+import { useMutation, useQuery } from "react-query";
+import * as API from "./api";
+import { AuthContext } from "pages_audit/auth";
+import { enqueueSnackbar } from "notistack";
+import { CategoryMasterFormWrapper } from "./categoryMasterForm";
+import { useTranslation } from "react-i18next";
+import {
+  usePopupContext,
+  GridWrapper,
+  ActionTypes,
+  queryClient,
+  ClearCacheProvider,
+} from "@acuteinfo/common-base";
+import { DialogProvider } from "components/common/custom/DialogContext";
+import CommonMutationError from "utils/commonFunction";
+const actions: ActionTypes[] = [
+  {
+    actionName: "add",
+    actionLabel: "Add",
+    multiple: undefined,
+    rowDoubleClick: false,
+    alwaysAvailable: true,
+    shortcut: "alt",
+    eventKey: "n",
+  },
+  {
+    actionName: "view-details",
+    actionLabel: "ViewDetails",
+    multiple: false,
+    rowDoubleClick: true,
+  },
+  {
+    actionName: "delete",
+    actionLabel: "Delete",
+    multiple: false,
+    rowDoubleClick: false,
+  },
+];
+
+const CategoryMasterGridMain = () => {
+  const navigate = useNavigate();
+  const isDataChangedRef = useRef(false);
+  const isDeleteDataRef = useRef<any>(null);
+  const { authState } = useContext(AuthContext);
+  const { MessageBox, CloseMessageBox } = usePopupContext();
+  const { t } = useTranslation();
+
+  const deleteMutation = useMutation(API.categoryMasterDML, {
+    onError: async (error: any) => {
+      CloseMessageBox();
+    },
+    onSuccess: () => {
+      enqueueSnackbar(t("RecordRemovedMsg"), {
+        variant: "success",
+      });
+      CloseMessageBox();
+      refetch();
+    },
+  });
+
+  const setCurrentAction = useCallback(
+    async (data) => {
+      if (data?.name === "delete") {
+        isDeleteDataRef.current = data?.rows?.[0];
+        const btnName = await MessageBox({
+          message: "DeleteData",
+          messageTitle: "Confirmation",
+          buttonNames: ["Yes", "No"],
+          loadingBtnName: ["Yes"],
+          icon: "CONFIRM",
+        });
+        if (btnName === "Yes") {
+          deleteMutation.mutate({
+            ...isDeleteDataRef.current?.data,
+            _isDeleteRow: true,
+          });
+        }
+      } else if (data?.name === "add") {
+        navigate(data?.name, {
+          state: [],
+        });
+      } else {
+        navigate(data?.name, {
+          state: data?.rows,
+        });
+      }
+    },
+    [navigate]
+  );
+
+  const { data, isLoading, isFetching, isError, error, refetch } = useQuery<
+    any,
+    any
+  >(
+    [
+      "getCategoryMasterGridData",
+      authState?.companyID,
+      authState?.user?.branchCode,
+    ],
+    () =>
+      API.getCategoryMasterGridData({
+        companyID: authState?.companyID ?? "",
+        branchCode: authState?.user?.branchCode ?? "",
+      })
+  );
+
+  useEffect(() => {
+    return () => {
+      queryClient.removeQueries([
+        "getCategoryMasterGridData",
+        authState?.companyID,
+        authState?.user?.branchCode,
+      ]);
+    };
+  }, []);
+
+  const handleDialogClose = useCallback(() => {
+    navigate(".");
+    if (isDataChangedRef.current === true) {
+      refetch();
+      isDataChangedRef.current = false;
+    }
+  }, [navigate]);
+
+  const mutationError = useMemo(() => {
+    return <CommonMutationError errors={[error, deleteMutation]} />;
+  }, [isError, deleteMutation?.isError]);
+
+  return (
+    <>
+      {mutationError}
+      <GridWrapper
+        key={"categoryMasterGrid"}
+        finalMetaData={CategoryMasterGridMetaData}
+        data={data ?? []}
+        setData={() => null}
+        loading={isLoading || isFetching}
+        actions={actions}
+        setAction={setCurrentAction}
+        refetchData={() => refetch()}
+        enableExport={true}
+      />
+      <Routes>
+        <Route
+          path="add/*"
+          element={
+            <CategoryMasterFormWrapper
+              isDataChangedRef={isDataChangedRef}
+              closeDialog={handleDialogClose}
+              defaultView={"new"}
+              gridData={data}
+            />
+          }
+        />
+        <Route
+          path="view-details/*"
+          element={
+            <CategoryMasterFormWrapper
+              isDataChangedRef={isDataChangedRef}
+              closeDialog={handleDialogClose}
+              defaultView={"view"}
+              gridData={data}
+            />
+          }
+        />
+      </Routes>
+    </>
+  );
+};
+
+export const CategoryMasterGrid = () => {
+  return (
+    <ClearCacheProvider>
+      <DialogProvider>
+        <CategoryMasterGridMain />
+      </DialogProvider>
+    </ClearCacheProvider>
+  );
+};
