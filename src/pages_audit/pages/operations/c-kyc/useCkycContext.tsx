@@ -1634,8 +1634,6 @@ const useCkycContext = () => {
     handleFormDataChange,
     isFormModified,
     setIsFormModified,
-    docAgGridRef: state.docAgGridRef,
-    controllingAgGridRef: state.controllingAgGridRef,
     handleUpdateStateValue,
   };
 };
